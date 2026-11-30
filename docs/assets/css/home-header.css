@@ -68,6 +68,10 @@
 
   .topbar .container { max-width: 1160px; margin: 0 auto; padding: 0 40px; }
   .topbar a { text-decoration: none; }
+  @media (max-width: 1100px) {
+    .nav { gap: 16px; }
+    .nav .gh-btn { padding: 8px 14px; }
+  }
   @media (max-width: 880px) { .topbar .nav { display: none; } }
   [data-theme="dark"] .topbar { background-color: rgba(15,15,17,0.85); border-bottom-color: rgba(255,255,255,0.07); }
   [data-theme="dark"] .nav .gh-btn { background: #fff; color: #1D1D1F; border-color: #fff; }

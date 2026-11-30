@@ -1,6 +1,4 @@
 <style>
-  .site-main:has(.mh-collaborate) .main-inner { max-width: 1060px; }
-
   .mh-collaborate {
     --collab-text: #162830;
     --collab-muted: #405760;
@@ -31,9 +29,9 @@
     text-wrap: balance;
   }
   :is(.site-main, #contribute) .mh-collaborate .collab-stage-title {
-    font-size: clamp(1.65rem, 4vw, 2.4rem);
-    line-height: 1.15;
-    letter-spacing: -.035em;
+    font-size: clamp(1.35rem, 2vw, 1.55rem);
+    line-height: 1.25;
+    letter-spacing: -.03em;
   }
   .mh-collaborate p { max-width: 66ch; color: var(--collab-muted); }
   :is(.site-main, #contribute) .mh-collaborate a { color: var(--collab-link); text-underline-offset: .2em; }
@@ -91,7 +89,8 @@
 
   .mh-collaborate .collab-stage {
     display: grid;
-    grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.55fr);
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 2.55fr);
+    align-items: start;
     gap: 1rem clamp(1.5rem, 5vw, 3.5rem);
     padding-block: 2rem;
     border-bottom: 1px solid var(--collab-line);
@@ -145,7 +144,9 @@
     border-top: 1px solid var(--collab-line);
   }
   :is(.site-main, #contribute) .mh-collaborate .collab-command {
+    max-width: 100%;
     padding: .9rem 1rem;
+    overflow-x: auto;
     border-radius: .5rem;
     background: var(--collab-panel);
     color: var(--collab-panel-text);
@@ -161,7 +162,7 @@
   }
   .mh-collaborate .collab-public { padding-top: 1.35rem; }
 
-  @media (max-width: 700px) {
+  @media (max-width: 860px) {
     .mh-collaborate .collab-hero, .mh-collaborate .collab-stage { grid-template-columns: minmax(0, 1fr); }
     .mh-collaborate .collab-stage { padding-block: 1.5rem; }
   }
@@ -186,7 +187,7 @@
       <ol>
         <li><a href="#orientation">Get oriented</a><span>Read the guides and pick a focus.</span></li>
         <li><a href="#best-practices">Review the workflow</a><span>Plan a run someone else can verify.</span></li>
-        <li><a href="#test">Complete one test</a><span>Choose browser actions, rubric-based judging, or exact match.</span></li>
+        <li><a href="#test">Complete one test</a><span>Choose exact match, rubric-based judging, or browser actions.</span></li>
         <li><a href="#submit">Submit your contribution</a><span>A maintainer reviews your submission.</span></li>
       </ol>
     </nav>
@@ -230,38 +231,29 @@
   <section class="collab-stage" id="test" aria-labelledby="test-title">
     {% if include.embedded %}<h3 class="collab-stage-title" id="test-title">Complete one test</h3>{% else %}<h2 class="collab-stage-title" id="test-title">Complete one test</h2>{% endif %}
     <div class="collab-stage-body">
-      <p>Choose one benchmark. After setup, allow about 15 minutes for HEAD-QA, 30 minutes for HealthBench Professional, or an hour for HealthAdminBench.</p>
+      <p>Choose one benchmark. After setup, a run with a simple model is often about 15 minutes for HEAD-QA, 30 minutes for HealthBench Professional, or an hour for HealthAdminBench. The time varies with the complexity of the task and the model you select.</p>
 
       <div class="collab-exercises">
         <details class="collab-exercise">
           <summary>
             <span>
-              <strong class="collab-exercise-title">HealthAdminBench</strong>
-              <span class="collab-exercise-subtitle">Browser agent · Two prior-authorization tasks · Requires Chromium and a benchmark portal</span>
+              <strong class="collab-exercise-title">HEAD-QA</strong>
+              <span class="collab-exercise-subtitle">Five multiple-choice questions · Exact match (EM)</span>
             </span>
           </summary>
           <div class="collab-exercise-body">
-            <p>Use the <a href="{{ '/health_admin_bench' | relative_url }}">HealthAdminBench setup guide</a> to install the harness and run its one-task smoke test. Confirm the portal launches and saves an episode result. The smoke test uses a random agent and may show judge errors if credentials are missing.</p>
-            <p>From the MedHELM checkout with its virtual environment active, run two synthetic v2 prior-authorization tasks with a configured agent model and a separate judge. Replace the example model and config values. The command assumes the v2 benchmark portal is running locally.</p>
-            <pre class="collab-command" tabindex="0" aria-label="HealthAdminBench command"><code>agent_model='provider/model-id'
-agent_deployment='provider/deployment-id'
-judge_config='path/to/judges.yaml'
-portal_url='http://localhost:3002'
-
-tasks='version=v2,task_ids=emr-easy-1+emr-easy-2'
-settings="observation_mode=axtree_only,max_steps=20,env_base_url=$portal_url"
-models="model=$agent_model,model_deployment=$agent_deployment"
-grader="jury_config_path=$judge_config"
+            <p>Use the <a href="{{ '/quick_start' | relative_url }}">MedHELM Quick Start</a> to run five text questions from the English <a href="https://aclanthology.org/P19-1092/">HEAD-QA</a> test set. Exact match checks the chosen answer against the answer key. The example uses the built-in test model so you can check the scoring pipeline without an API key. Use a configured answering model to assess answer quality.</p>
+            <pre class="collab-command" tabindex="0" aria-label="HEAD-QA command"><code>model_config='model=simple/model1,model_deployment=simple/model1'
 
 medhelm-run \
-  --run-entries "health_admin_bench:$tasks,$settings,$models,$grader" \
-  --suite collaborator_hab \
-  --max-eval-instances 2 \
+  --run-entries "head_qa:language=en,$model_config" \
+  --suite collaborator_head_qa \
+  --max-eval-instances 5 \
   --num-threads 1</code></pre>
             <ol class="collab-task-list">
-              <li><strong>Record the run.</strong> Include the command, MedHELM and HealthAdminBench commits, the portal version, and the agent and judge deployments.</li>
-              <li><strong>Report each episode.</strong> Under <code>benchmark_output/runs/collaborator_hab/</code>, inspect <code>scenario_state.json</code> and <code>per_instance_stats.json</code>. For each task, record points earned and possible, full pass or fail, step count, and any execution or judge error. Flag a judge-error zero as a grading failure when interpreting the output.</li>
-              <li><strong>Trace one result.</strong> Cite one action, portal field, or grader finding behind a score. Distinguish a state-based JMESPath check from an LLM-judged check. Propose one targeted improvement and the assertion you would use to verify it.</li>
+              <li><strong>Record the run.</strong> Include the command, MedHELM commit, and model deployment.</li>
+              <li><strong>Report only exact match.</strong> Under <code>benchmark_output/runs/collaborator_head_qa/</code>, read <code>exact_match</code> in <code>stats.json</code>. Confirm it by dividing the number of correct answers by the number of scored questions in <code>per_instance_stats.json</code>. Report any failed requests separately.</li>
+              <li><strong>Check one item.</strong> Use <code>scenario_state.json</code> to identify one question ID, the model’s output, and the correct choice. Explain its match result.</li>
             </ol>
           </div>
         </details>
@@ -299,42 +291,50 @@ medhelm-run \
         <details class="collab-exercise">
           <summary>
             <span>
-              <strong class="collab-exercise-title">HEAD-QA</strong>
-              <span class="collab-exercise-subtitle">Five multiple-choice questions · Exact match (EM)</span>
+              <strong class="collab-exercise-title">HealthAdminBench</strong>
+              <span class="collab-exercise-subtitle">Browser agent · Two prior-authorization tasks · Requires Chromium and a benchmark portal</span>
             </span>
           </summary>
           <div class="collab-exercise-body">
-            <p>Use the <a href="{{ '/quick_start' | relative_url }}">MedHELM Quick Start</a> to run five text questions from the English <a href="https://aclanthology.org/P19-1092/">HEAD-QA</a> test set. Exact match checks the chosen answer against the answer key. The example uses the built-in test model so you can check the scoring pipeline without an API key. Use a configured answering model to assess answer quality.</p>
-            <pre class="collab-command" tabindex="0" aria-label="HEAD-QA command"><code>model_config='model=simple/model1,model_deployment=simple/model1'
+            <p>Use the <a href="{{ '/health_admin_bench' | relative_url }}">HealthAdminBench setup guide</a> to install the harness and run its one-task smoke test. Confirm the portal launches and saves an episode result. The smoke test uses a random agent and may show judge errors if credentials are missing.</p>
+            <p>From the MedHELM checkout with its virtual environment active, run two synthetic v2 prior-authorization tasks with a configured agent model and a separate judge. Replace the example model and config values. The command assumes the v2 benchmark portal is running locally.</p>
+            <pre class="collab-command" tabindex="0" aria-label="HealthAdminBench command"><code>agent_model='provider/model-id'
+agent_deployment='provider/deployment-id'
+judge_config='path/to/judges.yaml'
+portal_url='http://localhost:3002'
+
+tasks='version=v2,task_ids=emr-easy-1+emr-easy-2'
+settings="observation_mode=axtree_only,max_steps=20,env_base_url=$portal_url"
+models="model=$agent_model,model_deployment=$agent_deployment"
+grader="jury_config_path=$judge_config"
 
 medhelm-run \
-  --run-entries "head_qa:language=en,$model_config" \
-  --suite collaborator_head_qa \
-  --max-eval-instances 5 \
+  --run-entries "health_admin_bench:$tasks,$settings,$models,$grader" \
+  --suite collaborator_hab \
+  --max-eval-instances 2 \
   --num-threads 1</code></pre>
             <ol class="collab-task-list">
-              <li><strong>Record the run.</strong> Include the command, MedHELM commit, and model deployment.</li>
-              <li><strong>Report only exact match.</strong> Under <code>benchmark_output/runs/collaborator_head_qa/</code>, read <code>exact_match</code> in <code>stats.json</code>. Confirm it by dividing the number of correct answers by the number of scored questions in <code>per_instance_stats.json</code>. Report any failed requests separately.</li>
-              <li><strong>Check one item.</strong> Use <code>scenario_state.json</code> to identify one question ID, the model’s output, and the correct choice. Explain its match result.</li>
+              <li><strong>Record the run.</strong> Include the command, MedHELM and HealthAdminBench commits, the portal version, and the agent and judge deployments.</li>
+              <li><strong>Report each episode.</strong> Under <code>benchmark_output/runs/collaborator_hab/</code>, inspect <code>scenario_state.json</code> and <code>per_instance_stats.json</code>. For each task, record points earned and possible, full pass or fail, step count, and any execution or judge error. Flag a judge-error zero as a grading failure when interpreting the output.</li>
+              <li><strong>Trace one result.</strong> Cite one action, portal field, or grader finding behind a score. Distinguish a state-based JMESPath check from an LLM-judged check. Propose one targeted improvement and the assertion you would use to verify it.</li>
             </ol>
           </div>
         </details>
       </div>
-      <p>If setup blocks you, email the failing step and a short, redacted error.</p>
+      <p>If setup blocks you, <a href="mailto:medhelm@PacificAI.onmicrosoft.com?subject=MedHELM%20setup%20blocked&amp;body=Test%3A%0D%0AFailing%20step%3A%0D%0ARedacted%20error%3A%0D%0A">email the failing step and a short, redacted error</a>.</p>
     </div>
   </section>
 
   <section class="collab-stage" id="submit" aria-labelledby="submit-title">
     {% if include.embedded %}<h3 class="collab-stage-title" id="submit-title">Submit your contribution</h3>{% else %}<h2 class="collab-stage-title" id="submit-title">Submit your contribution</h2>{% endif %}
     <div class="collab-stage-body">
-      <p>Send your test contribution by email. Include your results in the message or share a link the reviewer can open.</p>
+      <p>Open the draft and fill in each line. Leave out credentials, patient information, and source text.</p>
       <ul class="collab-submit-list">
-        <li>Your name, the test you completed, and the requested results.</li>
-        <li>The area you’d like to work on and your approximate availability.</li>
-        <li>Your GitHub handle or a relevant issue, if you have one.</li>
+        <li>Name, test, what you want to work on, and GitHub if you have it.</li>
+        <li>Command, commit, and model.</li>
+        <li>Score, one result you checked, and one change you would make.</li>
       </ul>
-      <p>Keep patient information, restricted data, and credentials out of your submission.</p>
-      <p><a class="collab-button" href="mailto:medhelm@PacificAI.onmicrosoft.com?subject=MedHELM%20test%20contribution&amp;body=Name%3A%0D%0ATest%20completed%3A%0D%0AContribution%20or%20link%3A%0D%0AContribution%20interest%20and%20availability%3A%0D%0AGitHub%20handle%20or%20issue%20(optional)%3A">Email medhelm@PacificAI.onmicrosoft.com</a></p>
+      <p><a class="collab-button" href="mailto:medhelm@PacificAI.onmicrosoft.com?subject=MedHELM%20test%20contribution&amp;body=Name%3A%0D%0ATest%3A%20HEAD-QA%20%7C%20HealthBench%20Professional%20%7C%20HealthAdminBench%0D%0AI%20want%20to%20work%20on%3A%0D%0AGitHub%20%28optional%29%3A%0D%0A%0D%0ACommand%3A%0D%0ACommit%20and%20model%3A%0D%0AScore%3A%0D%0AOne%20result%20I%20checked%3A%0D%0AOne%20change%20I%20would%20make%3A%0D%0A">Email medhelm@pacific.ai</a></p>
       <div class="collab-after">
         <h3>What happens next</h3>
         <p>A maintainer checks that they can reproduce your run and that the evidence supports your interpretation of the score. They may ask a follow-up question. If there’s a fit, you’ll agree on one starter issue with a success criterion and get any project access it requires.</p>
@@ -342,5 +342,5 @@ medhelm-run \
     </div>
   </section>
 
-  <p class="collab-public">Public issues and pull requests are open to everyone. If you’re looking to propose a dataset on behalf of an institution, <a href="mailto:medhelm@PacificAI.onmicrosoft.com?subject=MedHELM%20dataset%20proposal">contact the research team</a> with a short description and its access requirements.</p>
+  <p class="collab-public">Public issues and pull requests are open to everyone. To propose a dataset, <a href="mailto:medhelm@PacificAI.onmicrosoft.com?subject=MedHELM%20dataset%20proposal&amp;body=Name%3A%0D%0ADataset%20and%20source%3A%0D%0ALicense%2C%20access%2C%20and%20credit%3A%0D%0AOne%20failure%20it%20should%20catch%3A%0D%0A">email the research team</a> with its source, license, access, and one failure it should catch.</p>
 </article>
