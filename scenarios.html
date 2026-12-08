@@ -223,6 +223,52 @@ return False
 
 <h3 id="codescenariodataset-str"><code class="language-plaintext highlighter-rouge">CodeScenario(dataset: str)</code></h3>
 
+<h2 id="cpc_qa_scenario"><code class="language-plaintext highlighter-rouge">cpc_qa_scenario</code></h2>
+
+<h3 id="cpcqascenariodata_path-str"><code class="language-plaintext highlighter-rouge">CPCQAScenario(data_path: str)</code></h3>
+
+<p>From “CPC-Bench: Benchmarking Large Language Models on Clinicopathological Conferences” (<a href="https://arxiv.org/pdf/2509.12194">https://arxiv.org/pdf/2509.12194</a>), CPC-Bench is built from the New England Journal of Medicine Clinicopathological Conference (CPC) case records. This scenario implements the Question Answering (QA) task, which probes clinical concept understanding and factual knowledge grounded in a patient case presentation.</p>
+
+<p>The full benchmark covers 7,102 cases; a public subset of 100 cases is distributed at <a href="https://cpcbench.com/dataset_100.html">https://cpcbench.com/dataset_100.html</a>. The cases are licensed from NEJM and are not redistributed with MedHELM, so the dataset must be downloaded separately and passed to this scenario via <code class="language-plaintext highlighter-rouge">data_path</code>.</p>
+
+<p>Because the case text ends up in the run artifacts, a run of this scenario must be redacted with <code class="language-plaintext highlighter-rouge">scripts/medhelm/redact_instances.py</code> before it is served, exported or copied anywhere. See “Redact licensed scenario data but keep the instance view” in LEADERBOARD_EXPORT.md.</p>
+
+<p>The data file is a JSON list of question records. The following is an example from the dataset:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
+  "id": "NEJM200003303421308",
+  "title": "Case 10-2000",
+  "publication_date": "2000-03-30",
+  "publication_year": 2000,
+  "presentation_of_case": "A 63-year-old man was admitted to the hospital in early July
+    because of rapidly progressive changes in behavior and ataxia. ...",
+  "question": "What term best describes the 13-day development of behavioral changes,
+    headache, fever, and confusion seen in this patient?",
+  "options": {
+    "A": "Chronic encephalopathy",
+    "B": "Subacute meningoencephalitis",
+    "C": "Acute encephalopathy",
+    "D": "Delirium tremens",
+    "E": "Acute confusional state secondary to metabolic derangement"
+  },
+  "correct_answer": "C",
+  "reasoning_snippet": "The syndrome he had at that time is usually referred to as acute
+    encephalopathy, which encompasses many diffuse and multifocal disorders that affect
+    both cerebral hemispheres.",
+  "question_num": 1
+}
+</code></pre></div></div>
+
+<p>Citation</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>@misc{cpcbench2025,
+  title={Clinicopathological Conference Benchmark (CPC-Bench)},
+  url={https://arxiv.org/abs/2509.12194},
+  publisher={arXiv},
+  year={2025}
+}
+</code></pre></div></div>
+
 <h2 id="dischargeme_scenario"><code class="language-plaintext highlighter-rouge">dischargeme_scenario</code></h2>
 
 <h3 id="dischargemescenariodata_path-str"><code class="language-plaintext highlighter-rouge">DischargeMeScenario(data_path: str)</code></h3>
